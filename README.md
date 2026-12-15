@@ -1,164 +1,153 @@
-# 📚 작가의 산책 (Writer's Walk)
+# 작가의 산책
 
-> AI 기반 도서 표지 생성 및 도서 추천 챗봇을 제공하는 도서 관리 웹 서비스  
-> KT AIVLE School AI 트랙 미니프로젝트 4차(Frontend) · 5차(Backend)  
-> React 기반 프론트엔드 전반적인 구조 설계 및 공통 컴포넌트 구현  
-> 기능별 폴더 구조화와 REST API 연동을 통한 유지보수성 및 확장성 개선
+도서를 등록하고 관리하면서, 도서 내용으로 AI 표지를 만들고 AI 챗봇에게 책을 추천받을 수 있는 웹 서비스입니다.
 
-<div align="center">
+- **배포**: [kt-aivle-mp4-team6.vercel.app](https://kt-aivle-mp4-team6.vercel.app)
+- **기간**: 2026.11.20 ~ 2026.12.15 (이후 일부 개선)
+- **팀 구성**: 6명 (내 역할: 프론트엔드 구조 설계, 로그인·권한 화면, AI 챗봇)
+- **스택**: React 19, Vite, React Router, Context API, Vercel Functions / 백엔드: Spring Boot (팀원 담당)
 
-![React](https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=black)
-![Vite](https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white)
-![React Router](https://img.shields.io/badge/React_Router-CA4245?style=for-the-badge&logo=reactrouter&logoColor=white)
-![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
-![Spring Boot](https://img.shields.io/badge/Spring_Boot-6DB33F?style=for-the-badge&logo=springboot&logoColor=white)
-![Vercel](https://img.shields.io/badge/Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)
+> KT AIVLE School AI 트랙 미니프로젝트입니다.
+> 4차에서 프론트엔드를 만들고, 5차에서 팀이 만든 Spring Boot 백엔드와 연동해 배포했습니다.
 
-</div>
+<br>
 
-## 📷 프로젝트 소개
+## 주요 기능
 
-### 🗂️ 도서 목록
+- **도서 목록**: 검색, 표지 유무 필터, 정렬, 페이지네이션, 화면 폭에 따라 4/3/2열
+- **도서 등록·수정·삭제**, AI 표지 생성
+- **로그인·회원가입** ⭐: 새로고침해도 로그인 유지, 로그인 여부와 작성자 여부에 따라 접근할 수 있는 페이지 구분
+- **좋아요·마이페이지** ⭐: 좋아요한 도서, 내가 등록한 도서 보기
+- **AI 도서 추천 챗봇** ⭐: 등록된 도서 중에서 추천, 이전 대화를 기억하고 추천 도서를 카드로 표시
 
-![도서 목록](docs/screenshots/list.webp)
+⭐ 표시가 제가 맡은 기능입니다.
 
-- 등록된 도서를 책장 형태의 카드 UI로 구성하여 직관적인 도서 탐색 환경 구현
-- 제목 및 저자 검색, 표지 유무 필터, 최신순 정렬 및 페이지네이션 기능 제공
-- 공통 레이아웃과 재사용 가능한 컴포넌트를 활용해 일관된 화면 구조 설계
+<table>
+  <tr>
+    <td><img alt="도서 목록" src="docs/screenshots/list.webp" /></td>
+    <td><img alt="도서 상세" src="docs/screenshots/detail.webp" /></td>
+  </tr>
+</table>
 
----
+<br>
 
-### 📖 도서 상세
+## 기술 스택
 
-![도서 상세](docs/screenshots/detail.webp)
+| 기술             | 어디에 썼는지                                                                                                              |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| React 19 + Vite  | 목록·상세·등록·수정 화면 구성                                                                                              |
+| React Router     | 로그인한 사람만, 로그인 안 한 사람만, 작성자만 들어갈 수 있는 페이지를 라우트 그룹으로 나눔                                |
+| Context API      | 로그인 상태와 알림(토스트)을 여러 화면에서 공유. 전역 상태가 2개뿐이라 별도 라이브러리 없이 사용                           |
+| Vercel Functions | 챗봇의 프롬프트 구성과 OpenAI 호출을 브라우저가 아닌 서버에서 처리                                                         |
+| Vercel rewrite   | 프론트(Vercel)와 백엔드(Render) 주소가 달라 로그인 쿠키가 안 보내지는 문제를, 같은 주소(`/backend/*`)로 요청하게 해서 해결 |
 
-- 도서 표지, 제목, 저자, 등록일 및 책 소개 등 상세 정보 제공
-- 로그인 사용자 및 도서 작성자 권한에 따라 수정·삭제 기능 제어
-- 좋아요 기능과 AI 표지 생성 기능을 상세 페이지에 연동
-- 생성된 표지 이미지를 서버에 저장하고 상세 화면에 즉시 반영
+<br>
 
----
+## 폴더 구조
 
-### ✍️ 도서 등록 및 수정
+```
+src
+├─ features
+│  ├─ books    # 도서 목록·상세·등록·수정
+│  ├─ cover    # AI 표지 생성
+│  ├─ auth     # 로그인, 회원가입
+│  └─ mypage   # 내 도서, 좋아요한 도서
+└─ shared      # 여러 기능이 같이 쓰는 것 (헤더, 페이지네이션, 로그인 상태, 접근 제어)
+api/book-chat.js   # 챗봇 서버 함수 (Vercel)
+```
 
-![도서 등록](docs/screenshots/create.webp)
+처음에는 `components`, `hooks`, `pages`처럼 종류별로 나눈 구조였는데, 기능이 늘면서 한 기능을 고치려면 여러 폴더를 오가야 해서 기능별 구조로 바꿨습니다.
 
-- 도서 제목, 저자, 내용 입력을 위한 등록 및 수정 폼 구현
-- 기존 도서 데이터를 불러와 수정 화면에 자동으로 반영
-- 입력값 검증 및 API 응답에 따른 로딩·에러 상태 처리
-- AI 표지 생성 결과를 미리보기로 제공하고 저장 시 서버 데이터와 연동
+<br>
 
----
+## 고민하고 해결한 문제
 
-### 🤖 AI 도서 추천 챗봇
+### 1. 로그인했는데 로그인 안 된 것으로 나오는 문제
 
-- 등록된 도서 데이터를 기반으로 사용자 질문에 적합한 도서 추천 및 정보 제공
-- React 기반 채팅 UI와 메시지 상태 관리 구현
-- Vercel Serverless Function을 활용한 챗봇 API 요청 연동
-- 프론트엔드와 서버 API 간 요청·응답 데이터 처리
+**문제**
+로그인 요청은 성공하는데, 그다음 내 정보 조회나 좋아요 같은 요청에서는 로그인하지 않은 사용자로 처리됐습니다.
 
----
+**원인**
 
-### 👤 마이페이지
+- 로컬: 프론트(5173)와 백엔드(8080)의 주소가 달랐는데, `fetch`는 기본적으로 다른 주소에 쿠키를 보내지 않습니다.
+- 배포: 프론트(Vercel)와 백엔드(Render)의 도메인이 달라서, `SameSite=Lax`인 세션 쿠키가 전송되지 않았습니다.
 
-- 로그인한 사용자 정보 및 내가 등록한 도서 조회
-- 좋아요한 도서 목록을 별도 탭으로 구성
-- 사용자 인증 상태에 따라 접근 가능한 페이지 및 메뉴 제어
+**해결**
 
----
+- 인증이 필요한 요청에 `credentials: 'include'`를 넣었습니다. ([`26c8f2a`](https://github.com/pepper-sister/writers-walk/commit/26c8f2a))
+- 배포에서는 팀원과 함께 Vercel rewrite를 설정해 `/backend/*` 요청을 Render로 넘기고, 브라우저 입장에서는 같은 도메인에 요청하도록 했습니다.
+- API 주소를 환경 변수(`VITE_API_BASE`)로 빼서, 로컬과 배포를 코드 수정 없이 바꿀 수 있게 했습니다.
 
-## 🛠️ 기술 스택
+**아쉬운 점**
+API 주소 상수가 아직 4개 파일에 따로 선언되어 있습니다.
 
-| 구분 | 사용 기술 |
-|---|---|
-| 프레임워크 | React 19, Vite |
-| 라우팅 | React Router |
-| 상태 관리 | React Hooks, Context API |
-| 데이터 통신 | Fetch API, REST API |
-| 백엔드 | Java 17, Spring Boot, Spring Data JPA |
-| 데이터베이스 | H2 |
-| AI | OpenAI GPT Image API, AI 도서 추천 챗봇 API |
-| 스타일 | CSS3 (컴포넌트·기능별 스타일 분리) |
-| 배포 | Vercel (Frontend), Render (Backend) |
-| 협업 | GitHub, GitHub Actions |
+### 2. 작성자가 자기 글을 수정하지 못하는 문제
 
-- **React Router**: 페이지별 라우팅과 공통 레이아웃을 구성하여 화면 관심사 분리
-- **컴포넌트 구조화**: 공통 UI와 기능별 컴포넌트를 분리하여 재사용성과 유지보수성 향상
-- **React Hooks & Context API**: 컴포넌트별 상태 관리 및 전역 인증 상태 연동
-- **Fetch API**: Spring Boot REST API와 연동하여 도서 CRUD, 인증, 좋아요 등 서버 데이터 처리
-- **Vercel Serverless Function**: AI 도서 추천 챗봇의 서버 API 요청 처리 및 프론트엔드 연동
+**문제**
+서버는 "작성자 또는 관리자"에게 수정 권한을 주는데, 프론트는 관리자만 수정 페이지에 들어갈 수 있게 막고 있었습니다. 그래서 작성자 본인도 403 화면을 봤습니다.
 
----
+**원인**
+서버의 권한 규칙을 프론트에서 `role === 'ADMIN'` 비교로 따로 흉내 내고 있었습니다. 규칙이 바뀌면 양쪽을 다 고쳐야 하는 구조였습니다.
 
-## 👩🏻‍💻 담당 역할 및 구현
+**해결**
+서버가 도서 상세 응답에 주는 `editable` 값으로만 판단하도록 바꿨습니다. 수정 버튼 표시도 같은 값을 씁니다. 이제 권한은 서버 한 곳에서만 정합니다. ([`0c7a3b4`](https://github.com/pepper-sister/writers-walk/commit/0c7a3b4))
 
-**정유정 | Frontend 개발 및 AI 기능 연동**
+이후 수정 페이지 진입 시 접근 확인과 페이지가 각각 도서를 조회해 같은 요청이 2번 나가는 것(Network 탭에서 `books/{id}` 요청 2개 확인)을 발견했습니다. 접근 확인이 조회한 도서를 수정 페이지에 `Outlet context`로 넘겨, 조회가 1번만 일어나도록 고쳤습니다. ([`b487dab`](https://github.com/pepper-sister/writers-walk/commit/b487dab))
 
-| 담당 영역 | 주요 구현 내용 |
-|---|---|
-| 프론트엔드 구조 설계 | React 기반 페이지 구성 및 전체 프론트엔드 구조 설계 |
-| 공통 컴포넌트 | 헤더, 푸터, 공통 UI 및 재사용 컴포넌트 구성 |
-| 폴더 구조화 | `features`, `shared` 중심으로 기능별 컴포넌트·훅·스타일 분리 |
-| 페이지 및 라우팅 | React Router 기반 페이지 이동 및 공통 레이아웃 구성 |
-| AI 챗봇 | 도서 추천 챗봇 UI 구현 및 서버 API 연동 |
-| 백엔드 API 연동 | Fetch API를 활용한 Spring Boot REST API 요청 및 응답 데이터 처리 |
-| 프론트엔드 통합 | 로그인 상태, API 응답 및 사용자 인터랙션을 화면과 연결 |
+### 3. 챗봇 요청에 도서 데이터를 통째로 보내는 문제
 
----
+**문제**
+챗봇 요청에 등록된 도서 목록을 그대로 실어 보내고 있었습니다. 도서가 늘어날수록 요청이 끝없이 커지는 구조였습니다.
 
-## 🔧 트러블슈팅
+**원인**
+목록 응답 객체를 그대로 요청 본문에 넣어서, 추천에 필요 없는 표지 이미지(Data URL)까지 함께 보내고 있었습니다.
+배포 서버에 도서 5권(표지 3권)을 등록해 확인하니, 목록 응답(`GET /books`)은 174 kB였고 이 목록을 챗봇 요청 본문으로 만들면 약 277 kB였습니다.
 
-### 1. 프론트엔드 기능이 늘어나면서 컴포넌트 관리가 복잡해지는 문제
+**해결**
 
-- **문제**: 페이지, 공통 UI, API 호출 로직 및 스타일 코드가 한곳에 모이면 코드의 재사용성과 유지보수성이 떨어질 수 있었습니다.
-- **해결**: 기능별로 `features` 폴더를 구성하고, 공통 레이아웃 및 재사용 컴포넌트는 `shared` 폴더로 분리했습니다. API, hooks, components, pages, styles를 역할에 따라 구분하여 기능별 독립성과 코드 가독성을 개선했습니다.
+- 브라우저에서 `id`, `title`, `author`, `content`만 골라 보내도록 바꿨습니다. `content`는 목록 응답에 없어 현재는 빈 값입니다. ([`8bccfc5`](https://github.com/pepper-sister/writers-walk/commit/8bccfc5))
+- 서버 함수에서도 최대 50권, 내용은 500자까지만 OpenAI에 보내도록 제한했습니다. ([`eb786bf`](https://github.com/pepper-sister/writers-walk/commit/eb786bf))
 
-### 2. 프론트엔드와 백엔드 API 연동 과정에서 발생하는 데이터 및 인증 처리 문제
+**결과**
+도서 5권(표지 3권) 기준 챗봇 요청 본문이 약 277 kB에서 0.3 kB로 줄었습니다. 배포 사이트의 브라우저 콘솔에서, 수정 전과 후의 방식으로 요청 본문을 각각 만들어 크기를 비교했습니다.
 
-- **문제**: 프론트엔드와 백엔드가 분리된 환경에서 API 요청, 응답 데이터 및 세션 인증을 일관되게 처리해야 했습니다.
-- **해결**: Fetch API를 활용해 REST API 호출 로직을 구성하고, 로그인 상태에 따른 요청 및 응답 처리를 연동했습니다. 배포 환경에서는 Vercel 프록시를 통해 백엔드 요청 경로와 세션 쿠키 전달을 처리했습니다.
+**아쉬운 점**
 
-### 3. AI 챗봇과 프론트엔드 간 API 통신 구조 구성
+- 목록 API가 표지 이미지까지 내려줘서 목록 응답 자체가 174 kB입니다. 표지가 늘면 MB 단위가 되므로, 썸네일 URL을 내려주는 방식으로 바꾸는 개선이 필요합니다.
+- 목록 응답에는 `content`가 없어서 챗봇은 현재 제목과 저자만 보고 추천합니다. 내용을 추천에 쓰려면 백엔드 목록 응답에 소개글(일부)을 추가해야 합니다.
+- 도서가 50권을 넘으면 나머지는 추천 대상에서 빠집니다.
 
-- **문제**: React 클라이언트에서 AI 기능을 연결하고 배포 환경에서도 안정적으로 API를 호출할 수 있는 구조가 필요했습니다.
-- **해결**: 채팅 UI와 API 요청 로직을 분리하고, Vercel Serverless Function을 통해 챗봇 API를 호출하도록 구성하여 프론트엔드와 서버 측 기능을 분리했습니다.
+<details>
+<summary>그 밖에 고친 것</summary>
 
----
+- **API 키 입력 전 챗봇 입력 방지** ([`e066d13`](https://github.com/pepper-sister/writers-walk/commit/e066d13)): 키가 없으면 입력창과 전송 버튼을 막아, 키 없는 요청이 서버까지 가지 않게 함
+- **챗봇 빈 응답** ([`3bba0e1`](https://github.com/pepper-sister/writers-walk/commit/3bba0e1)): AI 응답에 텍스트가 없을 때 화면이 깨지지 않도록 처리
+- **늦게 도착한 응답**: 목록 페이지를 벗어난 뒤 도착한 응답이 화면 상태를 바꾸지 않도록 무시
 
-## 🚀 설치 및 실행 방법
+</details>
+
+<br>
+
+## 그 밖에 신경 쓴 부분
+
+아래 리팩토링은 프론트엔드 구조 설계 담당으로 진행했습니다.
+
+- **큰 컴포넌트 나누기**: 데이터 로딩, 검색, 열 계산, 페이지네이션이 모두 들어 있던 268줄짜리 도서 목록 페이지를 컴포넌트와 훅으로 나눔 (268줄 → 125줄)
+- **중복 검증 합치기**: 등록 페이지와 수정 페이지에 각각 있던 입력값 검증을 `useBookForm` 하나로 합침
+- **반응형 열 수**: 창 크기가 바뀔 때마다 계산하지 않고, `matchMedia`로 기준 폭(599px, 1023px)을 넘을 때만 열 수를 바꿈
+- **검색**: 입력할 때마다 목록을 다시 거르지 않고, 검색 버튼을 눌렀을 때만 적용
+
+<br>
+
+## 실행 방법
 
 ```bash
-# 1. 저장소 클론 및 의존성 설치
-git clone <YOUR_FORK_REPOSITORY_URL>
-cd kt-aivle-mp4-team6
 npm install
-
-# 2. 환경 변수 설정
-# 프로젝트 루트에 .env 파일 생성
-VITE_API_BASE=http://localhost:8080
-
-# 3. 개발 서버 실행
 npm run dev
 ```
 
-- 프론트엔드: `http://localhost:5173`
-- 백엔드: `http://localhost:8080`
-- 백엔드 서버 실행 및 API 연동 설정이 필요합니다.
-- 배포 환경의 API 주소와 AI 관련 환경변수는 각 서비스의 환경변수 설정을 확인해야 합니다.
+프로젝트 루트에 `.env` 파일을 만들고 백엔드 주소를 넣어야 합니다. 백엔드(Spring Boot)가 `8080` 포트에서 실행 중이어야 합니다.
 
-| 명령어 | 설명 |
-|---|---|
-| `npm install` | 프로젝트 의존성 설치 |
-| `npm run dev` | Vite 개발 서버 실행 |
-| `npm run build` | 프로덕션 빌드 |
-| `npm run lint` | ESLint 검사 |
-
----
-
-### 💡 배운 점
-
-- **프론트엔드 아키텍처 설계**: 기능별 폴더 구조와 공통 컴포넌트 설계를 통해 확장성과 유지보수성을 고려한 React 프로젝트 구성 경험
-- **컴포넌트 재사용성**: 공통 UI와 개별 기능을 분리하여 중복 코드를 줄이고 일관된 사용자 경험을 제공하는 방법 습득
-- **REST API 연동**: Spring Boot 기반 백엔드와 통신하며 HTTP 요청·응답, 인증 및 서버 데이터 처리 흐름 이해
-- **AI 서비스 연동**: AI 챗봇을 프론트엔드에 적용하고 서버리스 API를 활용해 클라이언트와 서버 간 역할을 분리하는 경험
-- **협업 및 통합 경험**: 프론트엔드와 백엔드 간 API 명세를 바탕으로 기능을 연결하고 하나의 서비스로 통합하는 과정 경험
+```
+VITE_API_BASE=http://localhost:8080
+```

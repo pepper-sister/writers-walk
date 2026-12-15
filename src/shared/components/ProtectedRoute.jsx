@@ -33,7 +33,7 @@ export function GuestRoute() {
   return <Outlet />;
 }
 
-// 관리자 여부
+// 수정 권한(작성자 또는 관리자) 여부 — 조회한 도서는 하위 페이지에 context로 전달해 중복 조회를 막음
 export function AdminRoute() {
   const { id } = useParams();
   const { user, loading: authLoading } = useAuth();
@@ -51,5 +51,5 @@ export function AdminRoute() {
     return <Forbidden reason="forbidden" />;
   }
 
-  return <Outlet />;
+  return <Outlet context={{ book }} />;
 }

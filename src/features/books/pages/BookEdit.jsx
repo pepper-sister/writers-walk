@@ -1,36 +1,15 @@
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useOutletContext } from 'react-router-dom';
 import { updateBook } from '../api/books.js';
-import useBook from '../hooks/useBook.js';
 import useBookForm from '../hooks/useBookForm.js';
 import BookForm from '../components/BookForm.jsx';
 import { useToast } from '../../../shared/contexts/ToastContext.js';
 import '../styles/BookForm.css';
-import NotFound from '../../../shared/pages/NotFound.jsx';
 
 export default function BookEdit() {
-  const { id } = useParams();
-  const { book, loading, error } = useBook(id);
+  // AdminRoute가 이미 조회한 도서를 받아 사용 (GET /books/:id 중복 호출 방지)
+  const { book } = useOutletContext();
 
-  if (loading) {
-    return (
-      <section>
-        <h2>도서 수정</h2>
-        <p>불러오는 중…</p>
-      </section>
-    );
-  }
-
-  if (!book) {
-    if (error === '서버에 연결할 수 없습니다') {
-      return <NotFound title="서버에 연결할 수 없어요" desc="잠시 후 다시 시도해주세요." />;
-    }
-    if (error && error !== '도서를 찾을 수 없습니다') {
-      return <NotFound title="도서를 불러오지 못했어요" desc={error} />;
-    }
-    return <NotFound title="도서를 찾을 수 없어요" desc="삭제되었거나 존재하지 않는 도서예요." />;
-  }
-
-  // 불러온 도서로 폼 초기값을 채움 (key: 다른 도서로 이동하면 폼을 새로 만듦)
+  // key: 다른 도서로 이동하면 폼을 새로 만듦
   return <BookEditForm key={book.id} book={book} />;
 }
 

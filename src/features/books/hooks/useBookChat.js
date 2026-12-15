@@ -44,8 +44,16 @@ export default function useBookChat(books = []) {
     setLoading(true);
 
     try {
+      // 추천에 필요한 필드만 전송 (표지 Data URL 제외)
+      const catalog = books.map(({ id, title, author, content }) => ({
+        id,
+        title,
+        author,
+        content,
+      }));
+
       const result = await requestBookChat({
-        books,
+        books: catalog,
         apiKey,
         messages: conversation,
       });
